@@ -1,0 +1,79 @@
+{
+  "fixtureId": "ambiguous-formatting",
+  "fileName": "ambiguous-formatting.xlsx",
+  "description": "Small ambiguous workbook with red/yellow/green fills, bold blue font, and isolated purple highlights — zero legends and zero conditional rules.",
+  "expectedSheets": [
+    "Review Sheet"
+  ],
+  "totalPopulatedRows": 13,
+  "expectedLegends": [],
+  "expectedStyleGroups": [
+    {
+      "id": "ambig-red",
+      "sheet": "Review Sheet",
+      "description": "Red fill with no legend",
+      "expectedFillHex": "#FCA5A5",
+      "cellRanges": [
+        "C4:C7"
+      ],
+      "expectedCellCount": 4,
+      "expectedClassification": "UNKNOWN"
+    },
+    {
+      "id": "ambig-yellow",
+      "sheet": "Review Sheet",
+      "description": "Yellow fill with no legend",
+      "expectedFillHex": "#FDE047",
+      "cellRanges": [
+        "C8:C11"
+      ],
+      "expectedCellCount": 4,
+      "expectedClassification": "UNKNOWN"
+    },
+    {
+      "id": "ambig-green",
+      "sheet": "Review Sheet",
+      "description": "Green fill with no legend",
+      "expectedFillHex": "#86EFAC",
+      "cellRanges": [
+        "C12:C15"
+      ],
+      "expectedCellCount": 4,
+      "expectedClassification": "UNKNOWN"
+    },
+    {
+      "id": "ambig-bold-blue",
+      "sheet": "Review Sheet",
+      "description": "Bold blue font with no legend",
+      "expectedFontHex": "#1D4ED8",
+      "bold": true,
+      "cellRanges": [
+        "B4:B9"
+      ],
+      "expectedCellCount": 6,
+      "expectedClassification": "UNKNOWN"
+    },
+    {
+      "id": "ambig-isolated-purple",
+      "sheet": "Review Sheet",
+      "description": "Isolated purple highlights",
+      "expectedFillHex": "#E9D5FF",
+      "cellRanges": [
+        "D12",
+        "E16"
+      ],
+      "expectedCellCount": 2,
+      "isIsolated": true,
+      "expectedClassification": "UNKNOWN"
+    }
+  ],
+  "unsupportedPatterns": [],
+  "ambiguousPatterns": [
+    "C4:C7",
+    "C8:C11",
+    "C12:C15",
+    "B4:B9",
+    "D12",
+    "E16"
+  ]
+}

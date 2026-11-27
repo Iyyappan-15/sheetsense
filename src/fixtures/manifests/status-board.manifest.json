@@ -1,0 +1,137 @@
+{
+  "fixtureId": "status-board",
+  "fileName": "status-board.xlsx",
+  "description": "Multi-sheet status-coded business board with 320 synthetic records, explicit legends, and an isolated unlegended range.",
+  "expectedSheets": [
+    "Overview",
+    "Engineering Tasks",
+    "Operations & QA"
+  ],
+  "totalPopulatedRows": 320,
+  "expectedLegends": [
+    {
+      "sheet": "Engineering Tasks",
+      "labelCell": "H2",
+      "labelText": "Red = Critical",
+      "swatchHex": "#FCA5A5",
+      "targetMeaning": "Critical"
+    },
+    {
+      "sheet": "Engineering Tasks",
+      "labelCell": "H3",
+      "labelText": "Yellow = Pending",
+      "swatchHex": "#FDE047",
+      "targetMeaning": "Pending"
+    },
+    {
+      "sheet": "Engineering Tasks",
+      "labelCell": "H4",
+      "labelText": "Green = Completed",
+      "swatchHex": "#86EFAC",
+      "targetMeaning": "Completed"
+    },
+    {
+      "sheet": "Operations & QA",
+      "labelCell": "G2",
+      "labelText": "Red = Critical",
+      "swatchHex": "#FCA5A5",
+      "targetMeaning": "Critical"
+    },
+    {
+      "sheet": "Operations & QA",
+      "labelCell": "G3",
+      "labelText": "Green = Completed",
+      "swatchHex": "#86EFAC",
+      "targetMeaning": "Completed"
+    }
+  ],
+  "expectedStyleGroups": [
+    {
+      "id": "eng-critical",
+      "sheet": "Engineering Tasks",
+      "description": "Red status cells matching H2 legend",
+      "expectedFillHex": "#FCA5A5",
+      "expectedFontHex": "#7F1D1D",
+      "bold": true,
+      "cellRanges": [
+        "D4:D63"
+      ],
+      "expectedCellCount": 60,
+      "expectedClassification": "EXPLICIT",
+      "expectedLegendRef": "H2",
+      "expectedMeaning": "Critical"
+    },
+    {
+      "id": "eng-pending",
+      "sheet": "Engineering Tasks",
+      "description": "Yellow status cells matching H3 legend",
+      "expectedFillHex": "#FDE047",
+      "expectedFontHex": "#713F12",
+      "bold": true,
+      "cellRanges": [
+        "D64:D143"
+      ],
+      "expectedCellCount": 80,
+      "expectedClassification": "EXPLICIT",
+      "expectedLegendRef": "H3",
+      "expectedMeaning": "Pending"
+    },
+    {
+      "id": "eng-completed",
+      "sheet": "Engineering Tasks",
+      "description": "Green status cells matching H4 legend",
+      "expectedFillHex": "#86EFAC",
+      "expectedFontHex": "#14532D",
+      "bold": true,
+      "cellRanges": [
+        "D144:D223"
+      ],
+      "expectedCellCount": 80,
+      "expectedClassification": "EXPLICIT",
+      "expectedLegendRef": "H4",
+      "expectedMeaning": "Completed"
+    },
+    {
+      "id": "eng-isolated-orange",
+      "sheet": "Engineering Tasks",
+      "description": "Isolated orange highlight without legend",
+      "expectedFillHex": "#FED7AA",
+      "cellRanges": [
+        "F40:F42"
+      ],
+      "expectedCellCount": 3,
+      "isIsolated": true,
+      "expectedClassification": "UNKNOWN"
+    },
+    {
+      "id": "ops-critical",
+      "sheet": "Operations & QA",
+      "description": "Red QA cells matching G2 legend",
+      "expectedFillHex": "#FCA5A5",
+      "cellRanges": [
+        "D4:D28"
+      ],
+      "expectedCellCount": 25,
+      "expectedClassification": "EXPLICIT",
+      "expectedLegendRef": "G2",
+      "expectedMeaning": "Critical"
+    },
+    {
+      "id": "ops-completed",
+      "sheet": "Operations & QA",
+      "description": "Green QA cells matching G3 legend",
+      "expectedFillHex": "#86EFAC",
+      "cellRanges": [
+        "D29:D103"
+      ],
+      "expectedCellCount": 75,
+      "expectedClassification": "EXPLICIT",
+      "expectedLegendRef": "G3",
+      "expectedMeaning": "Completed"
+    }
+  ],
+  "unsupportedPatterns": [],
+  "ambiguousPatterns": [
+    "Engineering Tasks!F40:F42 (orange fill, no legend)"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "fixtureId": "theme-colors",
+  "fileName": "theme-colors.xlsx",
+  "description": "Reference fixture for OOXML theme color mapping and HLS luminance tint resolution.",
+  "expectedSheets": [
+    "Theme Swatches"
+  ],
+  "totalPopulatedRows": 7,
+  "expectedLegends": [],
+  "expectedStyleGroups": [],
+  "expectedThemeSwatches": [
+    {
+      "cell": "B2",
+      "sheet": "Theme Swatches",
+      "themeIndex": 4,
+      "tint": 0,
+      "baseHex": "#4F81BD",
+      "expectedResolvedHex": "#4F81BD",
+      "note": "accent1 base"
+    },
+    {
+      "cell": "B3",
+      "sheet": "Theme Swatches",
+      "themeIndex": 4,
+      "tint": 0.4,
+      "baseHex": "#4F81BD",
+      "expectedResolvedHex": "#95B3D7",
+      "note": "accent1 +40% lighter"
+    },
+    {
+      "cell": "B4",
+      "sheet": "Theme Swatches",
+      "themeIndex": 4,
+      "tint": -0.25,
+      "baseHex": "#4F81BD",
+      "expectedResolvedHex": "#376092",
+      "note": "accent1 -25% darker"
+    },
+    {
+      "cell": "B5",
+      "sheet": "Theme Swatches",
+      "themeIndex": 5,
+      "tint": 0.6,
+      "baseHex": "#C0504D",
+      "expectedResolvedHex": "#E6B9B8",
+      "note": "accent2 +60% lighter"
+    },
+    {
+      "cell": "B6",
+      "sheet": "Theme Swatches",
+      "themeIndex": 9,
+      "tint": -0.5,
+      "baseHex": "#F79646",
+      "expectedResolvedHex": "#984807",
+      "note": "accent6 -50% darker"
+    }
+  ],
+  "unsupportedPatterns": [],
+  "ambiguousPatterns": []
+}

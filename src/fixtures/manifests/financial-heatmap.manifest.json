@@ -1,0 +1,87 @@
+{
+  "fixtureId": "financial-heatmap",
+  "fileName": "financial-heatmap.xlsx",
+  "description": "Numeric financial heatmap with cellIs rules, 3-color scale, currency/percent formats, explicit threshold key, and one unsupported formula rule.",
+  "expectedSheets": [
+    "Quarterly Variance",
+    "Department Summary"
+  ],
+  "totalPopulatedRows": 31,
+  "expectedLegends": [
+    {
+      "sheet": "Quarterly Variance",
+      "labelCell": "H2",
+      "labelText": "Variance < 0 = Over Budget (Red)",
+      "targetMeaning": "Over Budget"
+    },
+    {
+      "sheet": "Quarterly Variance",
+      "labelCell": "H3",
+      "labelText": "Variance >= 10000 = Favorable (Green)",
+      "targetMeaning": "Favorable"
+    },
+    {
+      "sheet": "Quarterly Variance",
+      "labelCell": "H4",
+      "labelText": "Variance % = 3-Color Heatmap Scale",
+      "targetMeaning": "Variance % Heatmap"
+    }
+  ],
+  "expectedStyleGroups": [
+    {
+      "id": "cf-variance-negative",
+      "sheet": "Quarterly Variance",
+      "description": "Conditional rule: cellIs < 0 (Over Budget)",
+      "expectedFillHex": "#FCA5A5",
+      "numberFormat": "$#,##0;($#,##0)",
+      "cellRanges": [
+        "D4:D13"
+      ],
+      "expectedCellCount": 10,
+      "expectedClassification": "RULE_DERIVED",
+      "conditionalRuleType": "cellIs",
+      "expectedMeaning": "cellIs lessThan 0"
+    },
+    {
+      "id": "cf-variance-favorable",
+      "sheet": "Quarterly Variance",
+      "description": "Conditional rule: cellIs >= 10000 (Favorable)",
+      "expectedFillHex": "#86EFAC",
+      "numberFormat": "$#,##0;($#,##0)",
+      "cellRanges": [
+        "D24:D33"
+      ],
+      "expectedCellCount": 10,
+      "expectedClassification": "RULE_DERIVED",
+      "conditionalRuleType": "cellIs",
+      "expectedMeaning": "cellIs greaterThanOrEqual 10000"
+    },
+    {
+      "id": "cf-variance-colorscale",
+      "sheet": "Quarterly Variance",
+      "description": "3-color scale heatmap on Variance %",
+      "numberFormat": "0.0%",
+      "cellRanges": [
+        "E4:E33"
+      ],
+      "expectedCellCount": 30,
+      "expectedClassification": "RULE_DERIVED",
+      "conditionalRuleType": "colorScale"
+    },
+    {
+      "id": "cf-audit-unsupported",
+      "sheet": "Quarterly Variance",
+      "description": "Custom expression conditional rule (must be marked UNSUPPORTED)",
+      "cellRanges": [
+        "F4:F33"
+      ],
+      "expectedCellCount": 30,
+      "expectedClassification": "UNSUPPORTED",
+      "conditionalRuleType": "expression"
+    }
+  ],
+  "unsupportedPatterns": [
+    "Quarterly Variance!F4:F33 (expression rule AND($D4<0,$E4<-0.15))"
+  ],
+  "ambiguousPatterns": []
+}
