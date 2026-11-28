@@ -421,8 +421,9 @@ describe("Stage 6 — Accessible SheetSense Application UI", () => {
     expect(screen.getByRole("heading", { level: 1, name: /sheetsense/i })).toBeInTheDocument();
   });
 
-  it("A11y: explanation output container has aria-live=polite and aria-atomic=true; Read Aloud button has aria-pressed", async () => {
-    // jsdom has no SpeechSynthesis — stub it so the Read Aloud button renders
+  it("A11y: explanation output container has aria-live=polite and aria-atomic=true; Read Aloud has stable label and correct aria-pressed state", async () => {
+    // jsdom has no SpeechSynthesis APIs — stub both so the Read Aloud button renders
+    // and handleSpeak() does not throw when called.
     const mockCancel = vi.fn();
     const mockSpeak = vi.fn();
     Object.defineProperty(window, "speechSynthesis", {
@@ -430,6 +431,15 @@ describe("Stage 6 — Accessible SheetSense Application UI", () => {
       writable: true,
       configurable: true,
     });
+    // SpeechSynthesisUtterance constructor must exist for handleSpeak to run
+    class MockUtterance {
+      text: string;
+      onend: ((e: Event) => void) | null = null;
+      onerror: ((e: Event) => void) | null = null;
+      constructor(t: string) { this.text = t; }
+    }
+    // @ts-expect-error jsdom stub
+    window.SpeechSynthesisUtterance = MockUtterance;
 
     const spy = vi.fn(async (prompt: string) => {
       const pkt = extractPromptPacket(prompt);
@@ -463,16 +473,27 @@ describe("Stage 6 — Accessible SheetSense Application UI", () => {
     expect(liveRegion).toHaveAttribute("aria-live", "polite");
     expect(liveRegion).toHaveAttribute("aria-atomic", "true");
 
-    // Read Aloud button has aria-pressed (button is present because speechSynthesis is stubbed)
-    const readAloudBtn = screen.getByRole("button", { name: /read aloud/i });
-    expect(readAloudBtn).toHaveAttribute("aria-pressed");
+    // Read Aloud button: stable accessible label "Read Aloud" (never changes to "Stop Reading")
+    const readAloudBtn = screen.getByRole("button", { name: /^read aloud$/i });
+    expect(readAloudBtn).toBeInTheDocument();
+    expect(readAloudBtn.textContent?.trim()).toBe("Read Aloud");
+
+    // Before speaking: aria-pressed must be false (boolean attribute serialized as string)
+    expect(readAloudBtn).toHaveAttribute("aria-pressed", "false");
+
+    // After clicking: isSpeaking becomes true → aria-pressed becomes true, label stays
+    fireEvent.click(readAloudBtn);
+    expect(readAloudBtn).toHaveAttribute("aria-pressed", "true");
+    expect(readAloudBtn.textContent?.trim()).toBe("Read Aloud");
 
     // Clean up
-    // @ts-expect-error resetting stub
+    // @ts-expect-error resetting stubs
     delete window.speechSynthesis;
+    // @ts-expect-error resetting stubs
+    delete window.SpeechSynthesisUtterance;
   });
 
-  it("A11y: cloud consent checkbox has an explicit id and is associated via htmlFor; describedby points to disclosure heading", async () => {
+  it("A11y: cloud consent checkbox id/htmlFor linkage; aria-describedby targets the data-transmission detail paragraph", async () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /status board/i }));
     await screen.findByRole("heading", { name: /workbook overview: status-board\.xlsx/i });
@@ -485,14 +506,18 @@ describe("Stage 6 — Accessible SheetSense Application UI", () => {
     expect(checkbox?.tagName).toBe("INPUT");
     expect(checkbox).toHaveAttribute("type", "checkbox");
 
-    // htmlFor linkage: the label's for= should match the checkbox id
+    // htmlFor linkage: the label's for= must match the checkbox id
     const label = document.querySelector("label[for='cloud-consent-checkbox']");
     expect(label).not.toBeNull();
 
-    // aria-describedby points to the disclosure heading
+    // aria-describedby must point to the detail paragraph describing transmitted data
     expect(checkbox).toHaveAttribute("aria-describedby", "cloud-disclosure-desc");
     const descEl = document.getElementById("cloud-disclosure-desc");
     expect(descEl).not.toBeNull();
-    expect(descEl?.textContent).toMatch(/minimized evidence packet disclosure/i);
+
+    // The description must reference what is transmitted, not just the section title
+    const descText = descEl?.textContent ?? "";
+    expect(descText).toMatch(/workbook itself and ordinary spreadsheet data are not uploaded/i);
+    expect(descText).toMatch(/formatting metadata/i);
   });
 });

@@ -333,8 +333,10 @@ export function RegionDetailPanel({
 
           {mode === "cloud" && (
             <div className="rounded-lg border border-sky-900/70 bg-sky-950/30 p-3 space-y-2 text-xs text-sky-100">
-              <p id="cloud-disclosure-desc" className="font-semibold">Minimized Evidence Packet Disclosure</p>
-              <p className="text-sky-200">
+              <p className="font-semibold">Minimized Evidence Packet Disclosure</p>
+              {/* id on the detail paragraph so aria-describedby gives the checkbox
+                  an accessible description of exactly what data is transmitted. */}
+              <p id="cloud-disclosure-desc" className="text-sky-200">
                 The workbook itself and ordinary spreadsheet data are not uploaded. The minimized
                 request (<strong>{packet.packetByteSize} bytes</strong> for {packet.worksheet}!
                 {packet.range}, {packet.cellCount} cells) may contain formatting metadata for the
@@ -422,14 +424,22 @@ export function RegionDetailPanel({
             </div>
 
             {speechSupported && (
-              <button
-                type="button"
-                aria-pressed={isSpeaking}
-                onClick={() => handleSpeak(activeExplanation.spokenDescription)}
-                className="px-2.5 py-1 rounded border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-              >
-                {isSpeaking ? "Stop Reading" : "Read Aloud"}
-              </button>
+              <>
+                {/* aria-pressed conveys toggle state; label stays stable so SR
+                    announces "Read Aloud, toggle button, pressed/not pressed".
+                    A sr-only live region separately announces playback status. */}
+                <button
+                  type="button"
+                  aria-pressed={isSpeaking}
+                  onClick={() => handleSpeak(activeExplanation.spokenDescription)}
+                  className="px-2.5 py-1 rounded border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                >
+                  Read Aloud
+                </button>
+                <span aria-live="polite" aria-atomic="true" className="sr-only">
+                  {isSpeaking ? "Speaking" : ""}
+                </span>
+              </>
             )}
           </div>
 
