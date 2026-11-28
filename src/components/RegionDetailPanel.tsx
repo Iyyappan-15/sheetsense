@@ -443,6 +443,14 @@ export function RegionDetailPanel({
                 <strong>Uncertainty note:</strong> {activeExplanation.uncertaintyNote}
               </p>
             )}
+            {activeExplanation.verificationStatus === "UNVERIFIED_FALLBACK" &&
+              activeExplanation.validationErrors.length > 0 &&
+              !aiError && (
+                <p className="text-xs text-amber-300/90 border-t border-zinc-800 pt-2">
+                  <strong>Fallback reason:</strong>{" "}
+                  {activeExplanation.validationErrors.join(" ")}
+                </p>
+              )}
           </div>
         </div>
       )}

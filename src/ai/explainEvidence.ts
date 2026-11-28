@@ -18,6 +18,7 @@ import {
   getGenerativeModel,
   InferenceMode,
   InferenceSource,
+  Schema,
   type GenerativeModel,
 } from "firebase/ai";
 import { initFirebase, validateFirebaseConfig } from "../firebase/config";
@@ -112,6 +113,20 @@ export function getExplanationCacheSize(): number {
   return explanationCache.size;
 }
 
+const CLOUD_EXPLANATION_RESPONSE_SCHEMA = Schema.object({
+  properties: {
+    regionId: Schema.string(),
+    evidenceStatus: Schema.enumString({
+      enum: ["EXPLICIT", "RULE_DERIVED", "SUGGESTED", "UNKNOWN"],
+    }),
+    shortDescription: Schema.string(),
+    detailedDescription: Schema.string(),
+    spokenDescription: Schema.string(),
+    supportingEvidenceIds: Schema.array({ items: Schema.string() }),
+    uncertaintyNote: Schema.string({ nullable: true }),
+  },
+});
+
 /**
  * Default Firebase AI Logic transport reusing initFirebase() and App Check.
  */
@@ -184,6 +199,7 @@ export const firebaseExplanationTransport: ExplanationModelTransport = {
       },
       generationConfig: {
         responseMimeType: "application/json",
+        responseSchema: CLOUD_EXPLANATION_RESPONSE_SCHEMA,
       },
     });
 
