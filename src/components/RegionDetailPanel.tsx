@@ -335,12 +335,13 @@ export function RegionDetailPanel({
             <div className="rounded-lg border border-sky-900/70 bg-sky-950/30 p-3 space-y-2 text-xs text-sky-100">
               <p className="font-semibold">Minimized Evidence Packet Disclosure</p>
               <p className="text-sky-200">
-                Only metadata for this region ({packet.worksheet}!{packet.range},{" "}
-                {packet.cellCount} cells, formatting {packet.formatting.fillColor ?? "none"},
-                classification {packet.classification}
-                {packet.legendText ? `, legend "${packet.legendText}"` : ""}) —{" "}
-                <strong>{packet.packetByteSize} bytes</strong> — will be sent. Raw workbook cell
-                values are never uploaded.
+                The workbook itself and ordinary spreadsheet data are not uploaded. The minimized
+                request (<strong>{packet.packetByteSize} bytes</strong> for {packet.worksheet}!
+                {packet.range}, {packet.cellCount} cells) may contain formatting metadata for the
+                selected region, its evidence classification ({packet.classification}), and
+                relevant supporting legend text
+                {packet.legendText ? ` ("${packet.legendText}")` : ""} or conditional-formatting
+                rule details.
               </p>
               <label className="flex items-center gap-2 font-medium cursor-pointer pt-1">
                 <input

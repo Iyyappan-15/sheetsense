@@ -288,4 +288,120 @@ describe("Stage 6 — Accessible SheetSense Application UI", () => {
     fireEvent.keyDown(regionButtons[0], { key: "ArrowDown" });
     expect(document.activeElement).toBe(regionButtons[1]);
   });
+
+  it("clears stale workbook state, cache, and cloud consent when a replacement upload fails", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /status board/i }));
+    await screen.findByRole("heading", { name: /workbook overview: status-board\.xlsx/i });
+
+    // Enable Cloud-Assisted and check consent
+    fireEvent.click(screen.getByRole("radio", { name: /cloud-assisted/i }));
+    const consentBox = screen.getByRole("checkbox", { name: /i consent to sending/i });
+    fireEvent.click(consentBox);
+    expect(consentBox).toBeChecked();
+
+    // Attempt to upload a corrupt .xlsx replacement
+    const input = document.getElementById("workbook-file-input") as HTMLInputElement;
+    const badZip = new File([new Uint8Array([1, 2, 3, 4])], "corrupt.xlsx");
+    fireEvent.change(input, { target: { files: [badZip] } });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/malformed xlsx\/zip/i);
+    expect(
+      screen.queryByRole("heading", { name: /workbook overview: status-board\.xlsx/i })
+    ).not.toBeInTheDocument();
+  });
+
+  it("excludes ordinary data-cell sentinel from outgoing cloud prompts and includes only intended EXPLICIT/RULE_DERIVED evidence", async () => {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Privacy Audit");
+    ws.getCell("H2").value = "Red = Critical";
+    ws.getCell("H2").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFCA5A5" } };
+    for (let r = 4; r <= 7; r++) {
+      ws.getCell(`B${r}`).value = "PRIVATE_TEST_SENTINEL_83921";
+      ws.getCell(`D${r}`).value = `Alert ${r}`;
+      ws.getCell(`D${r}`).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFCA5A5" } };
+      ws.getCell(`E${r}`).value = r * 50;
+    }
+    ws.addConditionalFormatting({
+      ref: "E4:E7",
+      rules: [
+        {
+          type: "cellIs",
+          operator: "greaterThan",
+          priority: 1,
+          formulae: ["100"],
+          style: { fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FF86EFAC" } } },
+        },
+      ],
+    });
+    const buf = await wb.xlsx.writeBuffer();
+    const file = new File(
+      [buf instanceof ArrayBuffer ? buf : (buf as Uint8Array).buffer],
+      "privacy-sentinel.xlsx"
+    );
+
+    const capturedPrompts: string[] = [];
+    const spy = vi.fn(async (prompt: string) => {
+      capturedPrompts.push(prompt);
+      const pkt = extractPromptPacket(prompt);
+      return {
+        rawText: JSON.stringify({
+          regionId: pkt.regionId,
+          evidenceStatus: pkt.classification,
+          shortDescription: "Validated privacy test",
+          detailedDescription: "Validated privacy test details.",
+          spokenDescription: "Validated privacy test spoken.",
+          supportingEvidenceIds: pkt.supportingEvidenceIds,
+          uncertaintyNote: null,
+        }),
+        inferenceSource: InferenceSource.IN_CLOUD,
+        initializationSeconds: 0,
+        inferenceSeconds: 0.2,
+      };
+    });
+
+    render(<App explanationTransport={{ generate: spy }} />);
+    const input = document.getElementById("workbook-file-input") as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [file] } });
+    await screen.findByRole("heading", { name: /workbook overview: privacy-sentinel\.xlsx/i });
+
+    // Switch to Cloud-Assisted and verify updated disclosure
+    fireEvent.click(screen.getByRole("radio", { name: /cloud-assisted/i }));
+    expect(
+      screen.getByText(/the workbook itself and ordinary spreadsheet data are not uploaded/i)
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: /i consent to sending/i }));
+
+    // 1. EXPLICIT region D4:D7
+    fireEvent.click(screen.getByRole("button", { name: /D4:D7/i }));
+    fireEvent.click(screen.getByRole("button", { name: /generate accessible explanation/i }));
+    await screen.findByText("STRUCTURALLY_VALIDATED");
+
+    // 2. RULE_DERIVED region E4:E7
+    fireEvent.click(screen.getByRole("button", { name: /E4:E7/i }));
+    fireEvent.click(screen.getByRole("button", { name: /generate accessible explanation/i }));
+    await waitFor(() => expect(capturedPrompts).toHaveLength(2));
+
+    for (const p of capturedPrompts) {
+      expect(p).not.toContain("PRIVATE_TEST_SENTINEL_83921");
+    }
+
+    const explicitPayload = JSON.parse(
+      capturedPrompts[0].match(/<untrusted_workbook_data>\s*(\{[\s\S]*?\})\s*<\/untrusted_workbook_data>/)![1]
+    ) as Record<string, unknown>;
+    expect(explicitPayload.classification).toBe("EXPLICIT");
+    expect(explicitPayload.legendCellRef).toBe("H2");
+    expect(explicitPayload.legendText).toBe("Red = Critical");
+    expect(explicitPayload.semanticLabel).toBe("Critical");
+
+    const rulePayload = JSON.parse(
+      capturedPrompts[1].match(/<untrusted_workbook_data>\s*(\{[\s\S]*?\})\s*<\/untrusted_workbook_data>/)![1]
+    ) as Record<string, unknown>;
+    expect(rulePayload.classification).toBe("RULE_DERIVED");
+    expect(rulePayload.conditionalRule).toMatchObject({
+      type: "cellIs",
+      operator: "greaterThan",
+      formulae: ["100"],
+    });
+  });
 });

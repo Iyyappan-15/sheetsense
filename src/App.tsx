@@ -119,6 +119,7 @@ export default function App({ explanationTransport }: AppProps = {}) {
       setSelectedWorksheet(initialSheet);
       setSelectedRegionId(initialRegion);
       setFilter("ALL");
+      setCloudConsent(false);
       setUploadError(null);
       setLiveAnnouncement(
         `Loaded ${parsed.metadata.fileName} with ${parsed.worksheets.length} worksheets and ${primaryRecords.length} primary visual regions.`
@@ -126,6 +127,19 @@ export default function App({ explanationTransport }: AppProps = {}) {
     },
     []
   );
+
+  const clearLoadedWorkbook = useCallback(() => {
+    setLoaded((prev) => {
+      if (prev) {
+        invalidateWorkbookCache(prev.contentHash);
+      }
+      return null;
+    });
+    setSelectedWorksheet("");
+    setSelectedRegionId(null);
+    setFilter("ALL");
+    setCloudConsent(false);
+  }, []);
 
   const handleSelectFile = useCallback(
     async (file: File) => {
@@ -137,6 +151,7 @@ export default function App({ explanationTransport }: AppProps = {}) {
         const parsed = await loadWorkbookFromFile(file);
         applyParsedWorkbook(parsed);
       } catch (err) {
+        clearLoadedWorkbook();
         const msg = err instanceof Error ? err.message : String(err);
         setUploadError(msg);
         setLiveAnnouncement(`Error loading workbook: ${msg}`);
@@ -145,7 +160,7 @@ export default function App({ explanationTransport }: AppProps = {}) {
         setLoadingLabel("");
       }
     },
-    [applyParsedWorkbook]
+    [applyParsedWorkbook, clearLoadedWorkbook]
   );
 
   const handleSelectDemo = useCallback(
@@ -163,6 +178,7 @@ export default function App({ explanationTransport }: AppProps = {}) {
         const parsed = await loadWorkbookFromArrayBuffer(buffer, fileName);
         applyParsedWorkbook(parsed);
       } catch (err) {
+        clearLoadedWorkbook();
         const msg = err instanceof Error ? err.message : String(err);
         setUploadError(msg);
         setLiveAnnouncement(`Error loading sample workbook: ${msg}`);
@@ -171,7 +187,7 @@ export default function App({ explanationTransport }: AppProps = {}) {
         setLoadingLabel("");
       }
     },
-    [applyParsedWorkbook]
+    [applyParsedWorkbook, clearLoadedWorkbook]
   );
 
   const handleSelectWorksheet = useCallback(
