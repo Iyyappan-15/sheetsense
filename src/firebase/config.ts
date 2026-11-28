@@ -76,7 +76,9 @@ export function validateFirebaseConfig(): ConfigValidationReport {
     missingOrPlaceholderKeys.push("VITE_FIREBASE_APP_ID");
   }
 
-  const debugToken = import.meta.env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN;
+  const debugToken = import.meta.env.DEV
+    ? import.meta.env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN
+    : undefined;
   const siteKey = import.meta.env.VITE_FIREBASE_RECAPTCHA_SITE_KEY;
 
   return {
@@ -114,7 +116,9 @@ function initFirebase(): { app: FirebaseApp; appCheck: AppCheck | undefined; ai:
   // If neither a real Enterprise Key ID nor a debug token is configured,
   // App Check is NOT initialised and an error is thrown.
 
-  const debugToken = import.meta.env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN;
+  const debugToken = import.meta.env.DEV
+    ? import.meta.env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN
+    : undefined;
   const siteKey = import.meta.env.VITE_FIREBASE_RECAPTCHA_SITE_KEY;
 
   const hasDebugToken = import.meta.env.DEV && !isMissingOrPlaceholder(debugToken);
