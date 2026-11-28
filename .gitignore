@@ -19,3 +19,6 @@ dist-ssr/
 # OS
 .DS_Store
 Thumbs.db
+
+# Firebase CLI cache
+.firebase/
