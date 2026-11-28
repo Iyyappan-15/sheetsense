@@ -41,6 +41,11 @@ export type RegionOrientation =
   | "rectangular"
   | "irregular";
 
+export type RegionRole =
+  | "color_signal"
+  | "emphasis_only"
+  | "conditional_signal";
+
 export interface VisualRegion {
   regionId: string;
   sheetId: number;
@@ -52,6 +57,8 @@ export interface VisualRegion {
   orientation: RegionOrientation;
   isRectangular: boolean;
   isIsolated: boolean;
+  /** Distinguishes colour-coded visual signals from text-emphasis-only regions (e.g. bold titles with no fill/font color). */
+  regionRole: RegionRole;
   /** Shared normalized fingerprint ID for static regions, or rule-based ID for CF regions. */
   styleFingerprint: string;
   styleGroupId?: string;
@@ -246,6 +253,10 @@ export function detectWorksheetRegions(
     for (const comp of components) {
       const { range, orientation, isRectangular } = formatBoundingRange(comp);
       const props = group.fingerprint.properties;
+      const hasColor =
+        props.fillHex !== null ||
+        props.fontHex !== null ||
+        group.fingerprint.hasUnresolvedColor;
       staticRegions.push({
         regionId: nextId(),
         sheetId: worksheet.sheetId,
@@ -256,6 +267,7 @@ export function detectWorksheetRegions(
         orientation,
         isRectangular,
         isIsolated: comp.length <= 3,
+        regionRole: hasColor ? "color_signal" : "emphasis_only",
         styleFingerprint: group.fingerprint.fingerprintId,
         styleGroupId: group.groupId,
         properties: props,
@@ -293,6 +305,7 @@ export function detectWorksheetRegions(
         orientation: "rectangular",
         isRectangular: true,
         isIsolated: false,
+        regionRole: "conditional_signal",
         styleFingerprint: `cf_unsupported_${rule.id}`,
         fillColor: null,
         fontColor: null,
@@ -325,6 +338,7 @@ export function detectWorksheetRegions(
         orientation: "vertical",
         isRectangular: true,
         isIsolated: false,
+        regionRole: "conditional_signal",
         styleFingerprint: `cf_colorScale_${rule.id}`,
         fillColor: null,
         fontColor: null,
@@ -361,6 +375,7 @@ export function detectWorksheetRegions(
           orientation: "rectangular",
           isRectangular: true,
           isIsolated: false,
+          regionRole: "conditional_signal",
           styleFingerprint: `cf_cellIs_${rule.id}`,
           fillColor: fillHex,
           fontColor: fontHex,
@@ -389,6 +404,7 @@ export function detectWorksheetRegions(
             orientation,
             isRectangular,
             isIsolated: comp.length <= 3,
+            regionRole: "conditional_signal",
             styleFingerprint: `cf_cellIs_${rule.id}`,
             fillColor: fillHex,
             fontColor: fontHex,

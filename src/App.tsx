@@ -6,11 +6,22 @@
  * Items 4 & 5 remain unverified until cloud config and network inspection pass.
  */
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, lazy, Suspense } from "react";
 import { ChromeApiTest } from "./components/ChromeApiTest";
 import { FirebaseInferenceTest } from "./components/FirebaseInferenceTest";
 import { AcceptanceChecklist, type CheckItem } from "./components/AcceptanceChecklist";
 import "./App.css";
+
+const DevStage5SmokeTest =
+  import.meta.env.DEV &&
+  typeof window !== "undefined" &&
+  window.location.search.includes("smoke=stage5")
+    ? lazy(() =>
+        import("./components/Stage5SmokeTest").then((m) => ({
+          default: m.Stage5SmokeTest,
+        }))
+      )
+    : null;
 
 const INITIAL_ITEMS: CheckItem[] = [
   {
@@ -120,6 +131,12 @@ export default function App() {
             updateItem("firebase-cloud", true, `Verified: ${evidence}`)
           }
         />
+
+        {DevStage5SmokeTest && (
+          <Suspense fallback={null}>
+            <DevStage5SmokeTest />
+          </Suspense>
+        )}
       </main>
 
       <footer className="border-t border-zinc-800 px-6 py-4 mt-12">

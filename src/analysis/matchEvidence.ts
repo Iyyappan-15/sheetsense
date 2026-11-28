@@ -188,22 +188,37 @@ export function matchWorkbookEvidence(
   // Build per-worksheet lookup structures
   const sheetCandidates = new Map<string, LegendCandidate[]>();
   const sheetContradictions = new Map<string, Set<string>>();
+  const legendCellSet = new Set<string>();
 
   for (const lr of legendResults) {
     sheetCandidates.set(lr.worksheet, lr.candidates);
     sheetContradictions.set(lr.worksheet, new Set(lr.contradictedHexValues.map((h) => h.toUpperCase())));
+    for (const c of lr.candidates) {
+      legendCellSet.add(`${lr.worksheet}::${c.legendCellRef}`);
+    }
   }
 
   const records: EvidenceRecord[] = [];
 
   for (const region of regions) {
+    const isEmphasisOnly = region.regionRole === "emphasis_only";
+    const isLegendCell =
+      region.cellAddresses.length > 0 &&
+      region.cellAddresses.every((addr) =>
+        legendCellSet.has(`${region.worksheet}::${addr}`)
+      );
+
+    let rec: EvidenceRecord;
     if (region.conditionalFormatting) {
-      records.push(matchConditionalRegion(region));
+      rec = matchConditionalRegion(region);
     } else {
       const candidates = sheetCandidates.get(region.worksheet) ?? [];
       const contradictions = sheetContradictions.get(region.worksheet) ?? new Set();
-      records.push(matchStaticRegion(region, candidates, contradictions));
+      rec = matchStaticRegion(region, candidates, contradictions);
     }
+    rec.isEmphasisOnly = isEmphasisOnly;
+    rec.isLegendCell = isLegendCell;
+    records.push(rec);
   }
 
   return records;

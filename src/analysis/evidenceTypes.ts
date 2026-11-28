@@ -75,6 +75,10 @@ export interface EvidenceRecord {
   /** True when the same fill hex is claimed by two or more contradicting legend labels. */
   isContradicted: boolean;
   contradictionDetail?: string;
+  /** True when the region has only text emphasis (e.g. bold title) with no fill/font color signal. */
+  isEmphasisOnly?: boolean;
+  /** True when this region's cells are detected legend source cells (e.g. H2, G2). */
+  isLegendCell?: boolean;
   warnings: string[];
 }
 
