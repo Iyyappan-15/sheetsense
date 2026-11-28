@@ -110,9 +110,9 @@ export function RegionDetailPanel({
         onProgress: (fraction) => setInitProgress(Math.round(fraction * 100)),
       });
       setResult(res);
-      onStatusAnnounce?.(
-        `Explanation ready (${res.explanation.verificationStatus}, source: ${res.inferenceSource}).`
-      );
+      // Let the explanation output container's aria-live="polite" aria-atomic="true"
+      // announce the complete explanation without a competing global live announcement.
+      onStatusAnnounce?.("");
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setAiError(msg);
@@ -133,6 +133,33 @@ export function RegionDetailPanel({
       setIsGenerating(false);
       setInitProgress(null);
     }
+  }
+
+  function buildFullSpeechText(
+    explanation: NonNullable<typeof activeExplanation>,
+    inferenceSource?: string
+  ): string {
+    const parts: string[] = [
+      inferenceSource
+        ? `${explanation.verificationStatus}, source ${inferenceSource}.`
+        : `${explanation.verificationStatus}.`,
+    ];
+    const seen = new Set<string>();
+    for (const candidate of [
+      explanation.shortDescription,
+      explanation.detailedDescription,
+      explanation.spokenDescription,
+    ]) {
+      const trimmed = candidate.trim();
+      if (trimmed && !seen.has(trimmed.toLowerCase())) {
+        seen.add(trimmed.toLowerCase());
+        parts.push(trimmed);
+      }
+    }
+    if (explanation.uncertaintyNote?.trim()) {
+      parts.push(`Uncertainty note: ${explanation.uncertaintyNote.trim()}`);
+    }
+    return parts.join(" ");
   }
 
   function handleSpeak(text: string) {
@@ -431,7 +458,11 @@ export function RegionDetailPanel({
                 <button
                   type="button"
                   aria-pressed={isSpeaking}
-                  onClick={() => handleSpeak(activeExplanation.spokenDescription)}
+                  onClick={() =>
+                    handleSpeak(
+                      buildFullSpeechText(activeExplanation, result?.inferenceSource)
+                    )
+                  }
                   className="px-2.5 py-1 rounded border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
                   Read Aloud

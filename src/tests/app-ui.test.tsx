@@ -485,6 +485,12 @@ describe("Stage 6 — Accessible SheetSense Application UI", () => {
     fireEvent.click(readAloudBtn);
     expect(readAloudBtn).toHaveAttribute("aria-pressed", "true");
     expect(readAloudBtn.textContent?.trim()).toBe("Read Aloud");
+    expect(mockSpeak).toHaveBeenCalledTimes(1);
+    const spokenText = (mockSpeak.mock.calls[0][0] as MockUtterance).text;
+    expect(spokenText).toContain("STRUCTURALLY_VALIDATED");
+    expect(spokenText).toContain("A11y verified explanation");
+    expect(spokenText).toContain("A11y detailed description.");
+    expect(spokenText).toContain("A11y spoken description.");
 
     // Clean up
     // @ts-expect-error resetting stubs
