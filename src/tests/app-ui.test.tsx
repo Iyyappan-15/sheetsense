@@ -404,4 +404,95 @@ describe("Stage 6 — Accessible SheetSense Application UI", () => {
       formulae: ["100"],
     });
   });
+
+  // ─── Test 9A — Accessibility regression tests ──────────────────────────────
+
+  it("A11y: skip-to-content link, landmark regions, and heading hierarchy are present", () => {
+    render(<App />);
+    // Skip link
+    const skipLink = screen.getByRole("link", { name: /skip to main content/i });
+    expect(skipLink).toBeInTheDocument();
+    expect(skipLink).toHaveAttribute("href", "#main-content");
+    // Landmarks
+    expect(screen.getByRole("banner")).toBeInTheDocument();         // <header>
+    expect(screen.getByRole("main")).toBeInTheDocument();           // <main>
+    expect(screen.getByRole("contentinfo")).toBeInTheDocument();    // <footer>
+    // h1 present
+    expect(screen.getByRole("heading", { level: 1, name: /sheetsense/i })).toBeInTheDocument();
+  });
+
+  it("A11y: explanation output container has aria-live=polite and aria-atomic=true; Read Aloud button has aria-pressed", async () => {
+    // jsdom has no SpeechSynthesis — stub it so the Read Aloud button renders
+    const mockCancel = vi.fn();
+    const mockSpeak = vi.fn();
+    Object.defineProperty(window, "speechSynthesis", {
+      value: { cancel: mockCancel, speak: mockSpeak },
+      writable: true,
+      configurable: true,
+    });
+
+    const spy = vi.fn(async (prompt: string) => {
+      const pkt = extractPromptPacket(prompt);
+      return {
+        rawText: JSON.stringify({
+          regionId: pkt.regionId,
+          evidenceStatus: pkt.classification,
+          shortDescription: "A11y verified explanation",
+          detailedDescription: "A11y detailed description.",
+          spokenDescription: "A11y spoken description.",
+          supportingEvidenceIds: pkt.supportingEvidenceIds,
+          uncertaintyNote: null,
+        }),
+        inferenceSource: InferenceSource.ON_DEVICE,
+        initializationSeconds: 0.01,
+        inferenceSeconds: 0.1,
+      };
+    });
+
+    render(<App explanationTransport={{ generate: spy }} />);
+    fireEvent.click(screen.getByRole("button", { name: /status board/i }));
+    await screen.findByRole("heading", { name: /workbook overview: status-board\.xlsx/i });
+
+    // Generate explanation to surface the output container and Read Aloud button
+    fireEvent.click(screen.getByRole("button", { name: /generate accessible explanation/i }));
+    await screen.findByText("STRUCTURALLY_VALIDATED");
+
+    // aria-live + aria-atomic on the explanation output container
+    const liveRegion = screen.getByText("A11y verified explanation").closest("[aria-live]");
+    expect(liveRegion).not.toBeNull();
+    expect(liveRegion).toHaveAttribute("aria-live", "polite");
+    expect(liveRegion).toHaveAttribute("aria-atomic", "true");
+
+    // Read Aloud button has aria-pressed (button is present because speechSynthesis is stubbed)
+    const readAloudBtn = screen.getByRole("button", { name: /read aloud/i });
+    expect(readAloudBtn).toHaveAttribute("aria-pressed");
+
+    // Clean up
+    // @ts-expect-error resetting stub
+    delete window.speechSynthesis;
+  });
+
+  it("A11y: cloud consent checkbox has an explicit id and is associated via htmlFor; describedby points to disclosure heading", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /status board/i }));
+    await screen.findByRole("heading", { name: /workbook overview: status-board\.xlsx/i });
+
+    // Switch to Cloud mode to reveal the consent checkbox
+    fireEvent.click(screen.getByRole("radio", { name: /cloud-assisted/i }));
+
+    const checkbox = document.getElementById("cloud-consent-checkbox");
+    expect(checkbox).not.toBeNull();
+    expect(checkbox?.tagName).toBe("INPUT");
+    expect(checkbox).toHaveAttribute("type", "checkbox");
+
+    // htmlFor linkage: the label's for= should match the checkbox id
+    const label = document.querySelector("label[for='cloud-consent-checkbox']");
+    expect(label).not.toBeNull();
+
+    // aria-describedby points to the disclosure heading
+    expect(checkbox).toHaveAttribute("aria-describedby", "cloud-disclosure-desc");
+    const descEl = document.getElementById("cloud-disclosure-desc");
+    expect(descEl).not.toBeNull();
+    expect(descEl?.textContent).toMatch(/minimized evidence packet disclosure/i);
+  });
 });

@@ -333,7 +333,7 @@ export function RegionDetailPanel({
 
           {mode === "cloud" && (
             <div className="rounded-lg border border-sky-900/70 bg-sky-950/30 p-3 space-y-2 text-xs text-sky-100">
-              <p className="font-semibold">Minimized Evidence Packet Disclosure</p>
+              <p id="cloud-disclosure-desc" className="font-semibold">Minimized Evidence Packet Disclosure</p>
               <p className="text-sky-200">
                 The workbook itself and ordinary spreadsheet data are not uploaded. The minimized
                 request (<strong>{packet.packetByteSize} bytes</strong> for {packet.worksheet}!
@@ -343,10 +343,12 @@ export function RegionDetailPanel({
                 {packet.legendText ? ` ("${packet.legendText}")` : ""} or conditional-formatting
                 rule details.
               </p>
-              <label className="flex items-center gap-2 font-medium cursor-pointer pt-1">
+              <label htmlFor="cloud-consent-checkbox" className="flex items-center gap-2 font-medium cursor-pointer pt-1">
                 <input
+                  id="cloud-consent-checkbox"
                   type="checkbox"
                   checked={cloudConsent}
+                  aria-describedby="cloud-disclosure-desc"
                   onChange={(e) => onCloudConsentChange(e.target.checked)}
                 />
                 I consent to sending this minimized evidence packet to Gemini Cloud.
@@ -391,6 +393,7 @@ export function RegionDetailPanel({
       {activeExplanation && (
         <div
           aria-live="polite"
+          aria-atomic="true"
           className="rounded-lg border border-zinc-700 bg-zinc-950 p-4 space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -421,6 +424,7 @@ export function RegionDetailPanel({
             {speechSupported && (
               <button
                 type="button"
+                aria-pressed={isSpeaking}
                 onClick={() => handleSpeak(activeExplanation.spokenDescription)}
                 className="px-2.5 py-1 rounded border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
               >
