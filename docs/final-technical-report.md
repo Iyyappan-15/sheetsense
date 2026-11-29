@@ -1,7 +1,7 @@
 # SheetSense — Final Technical and Testing Report
 
 **Project:** SheetSense — Evidence-Grounded Visual Spreadsheet Navigator
-**Version:** Production deployment `31fd55b`
+**Version:** Production deployment `b738a41`
 **Date:** 2026-11-28
 **Production URL:** https://sheetsense-d27c6.web.app
 **Repository:** https://github.com/Iyyappan-15/sheetsense
@@ -401,7 +401,7 @@ vite v8.4.0 → dist/
 | `a15b996` | fix: refine accessible control semantics |
 | `328dd66` | fix: extend accessibility integration test |
 | `bbe0723` | chore: configure Firebase Hosting deployment |
-| `31fd55b` | chore: deploy to Firebase Hosting production |
+| `b738a41` | chore: deploy to Firebase Hosting production |
 
 ---
 

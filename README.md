@@ -371,7 +371,7 @@ These are not implemented — they are directions for future development.
 
 ## License
 
-No LICENSE file is currently present in this repository. A license has not yet been selected. **Do not assume an open-source license applies.**
+SheetSense is licensed under the **Apache License 2.0**. See [LICENSE](LICENSE) for the full license text.
 
 ---
 
